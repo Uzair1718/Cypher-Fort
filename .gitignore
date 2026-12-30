@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+*.db
+*.db-*
+*.sqlite*
+*.sock
+.env
+.env.*
+*.pem
+*.key
+*.p12
+anchor.json
+anchor.lock
+.anchor-*
+secrets/
+runtime/

@@ -1,0 +1,4 @@
+v1 web/api: {"ok":1,"value":"00001"} {"ok":1,"value":"00003"}
+v2 web/api: {"ok":0,"value":"00000"} {"ok":0,"value":"00000"}
+state: {'seq': 6, 'active': ['v2'], 'remaining': 16}
+subprocess advisory: disclosure_pressure

@@ -1,0 +1,53 @@
+test_agent_advisory (test_kernel.KernelTests.test_agent_advisory) ... ok
+test_all_secrets_local (test_kernel.KernelTests.test_all_secrets_local) ... ok
+test_changed_secret (test_kernel.KernelTests.test_changed_secret) ... ok
+test_commit_failure (test_kernel.KernelTests.test_commit_failure) ... ok
+test_concurrent (test_kernel.KernelTests.test_concurrent) ... ok
+test_expired (test_kernel.KernelTests.test_expired) ... ok
+test_floor_config (test_kernel.KernelTests.test_floor_config) ... ok
+test_invalid_token (test_kernel.KernelTests.test_invalid_token) ... ok
+test_malformed_query (test_kernel.KernelTests.test_malformed_query) ... ok
+test_mapping (test_kernel.KernelTests.test_mapping) ... ok
+test_migration (test_kernel.KernelTests.test_migration) ... ok
+test_missing (test_kernel.KernelTests.test_missing) ... ok
+test_no_reactivation (test_kernel.KernelTests.test_no_reactivation) ... ok
+test_reinit (test_kernel.KernelTests.test_reinit) ... ok
+test_restart (test_kernel.KernelTests.test_restart) ... ok
+test_role (test_kernel.KernelTests.test_role) ... ok
+test_tamper (test_kernel.KernelTests.test_tamper) ... ok
+test_wrong_key (test_kernel.KernelTests.test_wrong_key) ... ok
+test_abstract_model (test_v03.AnchorTests.test_abstract_model) ... ok
+test_anchor_symlink (test_v03.AnchorTests.test_anchor_symlink) ... ok
+test_concurrent_anchor (test_v03.AnchorTests.test_concurrent_anchor) ... ok
+test_gateway_allow_and_deny_same_length (test_v03.AnchorTests.test_gateway_allow_and_deny_same_length) ... ok
+test_gateway_input (test_v03.AnchorTests.test_gateway_input) ... ok
+test_invalid_anchor (test_v03.AnchorTests.test_invalid_anchor) ... ok
+test_migration_anchor (test_v03.AnchorTests.test_migration_anchor) ... ok
+test_missing_anchor (test_v03.AnchorTests.test_missing_anchor) ... ok
+test_monitor_subprocess (test_v03.AnchorTests.test_monitor_subprocess) ... ok
+test_pending_commit_recovery (test_v03.AnchorTests.test_pending_commit_recovery) ... ok
+test_pending_rollback_recovery (test_v03.AnchorTests.test_pending_rollback_recovery) ... ok
+test_restart_valid (test_v03.AnchorTests.test_restart_valid) ... ok
+test_rollback_detected (test_v03.AnchorTests.test_rollback_detected) ... ok
+test_bad_transition (test_v04.ProtocolTests.test_bad_transition) ... ok
+test_bootstrap (test_v04.ProtocolTests.test_bootstrap) ... ok
+test_bootstrap_nonzero (test_v04.ProtocolTests.test_bootstrap_nonzero) ... ok
+test_commit_and_old_rejection (test_v04.ProtocolTests.test_commit_and_old_rejection) ... ok
+test_frame_limits (test_v04.ProtocolTests.test_frame_limits) ... ok
+test_malformed_actions (test_v04.ProtocolTests.test_malformed_actions) ... ok
+test_no_reset (test_v04.ProtocolTests.test_no_reset) ... ok
+test_pending_recovery (test_v04.ProtocolTests.test_pending_recovery) ... ok
+test_round_trip (test_v04.ProtocolTests.test_round_trip) ... ok
+test_concurrent (test_v04.ServiceTests.test_concurrent) ... skipped 'executor denies Unix socket creation or bind'
+test_invalid_operations (test_v04.ServiceTests.test_invalid_operations) ... skipped 'executor denies Unix socket creation or bind'
+test_loss_of_service (test_v04.ServiceTests.test_loss_of_service) ... skipped 'executor denies Unix socket creation or bind'
+test_migration (test_v04.ServiceTests.test_migration) ... skipped 'executor denies Unix socket creation or bind'
+test_requires_session (test_v04.ServiceTests.test_requires_session) ... skipped 'executor denies Unix socket creation or bind'
+test_snapshot (test_v04.ServiceTests.test_snapshot) ... skipped 'executor denies Unix socket creation or bind'
+test_wrong_peer (test_v04.ServiceTests.test_wrong_peer) ... skipped 'executor denies Unix socket creation or bind'
+
+----------------------------------------------------------------------
+Ran 47 tests in 0.448s
+
+OK (skipped=7)
+Abstract states: 104, transitions: 169; invariant held.
