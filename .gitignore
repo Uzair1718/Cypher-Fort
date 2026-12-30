@@ -14,3 +14,8 @@ anchor.lock
 .anchor-*
 secrets/
 runtime/
+QUARANTINE
+config.json
+manifest.json
+secret.json
+identity.json

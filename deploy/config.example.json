@@ -1,0 +1,14 @@
+{
+  "state_dir": "/var/lib/cipherfort-app/ledger",
+  "hold_dir": "/var/lib/cipherfort-app/hold",
+  "session_dir": "/var/lib/cipherfort-app/sessions",
+  "anchor_socket": "/run/cipherfort-anchor/anchor.sock",
+  "anchor_uid": 0,
+  "session_key_file": "/etc/cipherfort-app/session.key",
+  "ledger_key_file": "/etc/cipherfort-app/ledger.key",
+  "asset_manifest": "/etc/cipherfort-app/manifest.json",
+  "floor": 16,
+  "secret_file": "/etc/cipherfort-app/secret.json",
+  "rate": 10,
+  "burst": 20
+}

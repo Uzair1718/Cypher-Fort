@@ -1,35 +1,33 @@
-# CipherFort Labs — VBDC v0.4 | confidential staging research
-30 December 2026. Private research package for Muhammad Uzair Shafiq. No external publication. No independent certification, penetration test or patent granted. Do not deploy in production or expose this reference implementation to the internet.
+# CipherFort Labs — VBDC v0.5 | confidential production-oriented candidate
+30 December 2026. Private research for Muhammad Uzair Shafiq. Not production-certified, independently penetration-tested, patent-granted or safe to expose publicly. No claim of absolute protection against hacking, AI or reverse engineering.
 
-## Reproduce
-Linux/POSIX; Python 3.12 tested; standard library only. From the package directory:
-    python -m unittest -v
-    python demo_hardened.py
-    python model_check.py
-    sha256sum -c SHA256SUMS
+## Quick verification (synthetic data only)
+Linux/Python 3.12; core uses standard library only.
+```sh
+python3 -m unittest -v
+python3 demo_hardened.py
+python3 model_check.py
+sha256sum -c SHA256SUMS
+python3 verify_release.py
+```
+The final command intentionally fails if any test is skipped, or source integrity fails. On the restricted development executor: 79 discovered, 72 passed, 7 skipped. The five new real socket-pair tests passed, exercising authenticated Linux peer credentials, RPC, migration and ledger rollback. Listener/bind tests remain unexecuted here. No independent test or actual separate-UID host test yet.
 
-No external targets, network services, hard-coded credentials or paid dependencies. Demo keys are generated in memory and ephemeral. v0.2 modules are retained for regression tests; AnchoredKernel is the locally tested v0.3 baseline; ServiceAnchoredKernel is an experimental v0.4 transport variant. This package is a complete snapshot of this development stage, not a complete commercial product.
+## Version 0.5
+- Immutable manifest/catalogue structures, strict JSON including duplicate-key rejection, tighter ledger validation and SQLite trusted-schema restrictions.
+- Scoped short-lived opaque HMAC-indexed capabilities with persistent revocation, explicit initialization, capacity limit, tamper evidence, expiry and subject revocation. No plaintext token stored in session database. Revocation storage is NOT rollback-resistant; concurrent in-flight responses and clock rollback remain residual concerns. The gateway rechecks revocation immediately before release.
+- Hardened web/API WSGI gateway: TLS scheme required from trusted ingress, strict body schema and size, fixed response sizes, no remote management, cache and security headers, per-process admission cap. Not a constant-time implementation. No production TLS server tested.
+- Bounded local anchor RPC sessions, absolute socket deadlines, lock deadline, thread limit and actual peer UID verification. Separate account requirement enforced in runtime; test suite exercises socketpair under one UID with deliberate mismatch checks.
+- Deterministic defensive supervisor consumes trusted telemetry; can latch a restrictive hold on integrity failures. Agents never receive protected values, credentials, network, or tools. The agent hold is persistent on successful filesystem write; there is also an in-process latch. Only authorized offline intervention can clear a hold, after incident review. The supervisor is not automatically scheduled or continuously deployed.
+- Explicit configuration and local management CLI, sample service configuration, manual Linux validation workflow, no automatic deployment or spending.
+- Source and test evidence, deployment gates, security/operational documents and patent dossier.
 
-## v0.4 — distinct trust-boundary prototype
-- anchor_service.py: authenticated Linux Unix-domain peer credentials, bounded JSON framing and strict RPC allowlist. Separates anchor key custody from the application when deployed under distinct OS identities.
-- test_v04.py: nine new protocol-level checks passed; seven live Unix socket integration tests skipped because the execution environment forbids socket creation/bind.
-- DEPLOYMENT_GATES.md: required independent trust, provisioning, recovery and validation controls.
-- 47 tests discovered, 40 passed, 7 skipped. No live socket or production-host test completed.
-- Threat boundary: the authorized kernel process remains trusted for semantic correctness. A compromised authorized process can submit fraudulent transitions or cause denial of service. Same-host privileged compromise or joint rollback remains out of scope; an external rollback-resistant store is still required.
+## Architecture
+Protected asset model -> deterministic observations and shared finite ambiguity budget -> verified representation migration -> authenticated ledger and two-phase freshness anchor -> controlled observation API. Trusted configuration includes approved manifest versions and policy; the secret/calculation stays server-side. All permitted versions share one exposure ledger. Migration supports a pre-approved fixed version catalogue; enrolling arbitrary post-provisioning versions requires additional authenticated catalogue transition research. No client-side code secrecy is asserted.
 
-## Retained v0.3 baseline
-- anchor.py: authenticated pending/committed state continuity with exclusive POSIX locks, atomic replacement, file/directory fsync and fail-closed divergence. The local anchor is a **simulator** of a separately trusted rollback-resistant store; rolling both files back together defeats the current mechanism.
-- gateway.py: minimal WSGI observation adapter, explicit method/path, bounded input, no management routes, constant-size success/denial JSON and no-cache headers. WSGI called directly in tests; no production server or TLS.
-- monitor.py / worker.py: bounded subprocess messaging for advisory-only agents, no credentials passed and empty environment; no OS privilege or network sandbox. Same-user code remains trusted.
-- model_check.py: abstract bounded protocol exploration, not a proof of actual OS or code semantics.
-- demo_hardened.py: reproducible controlled cross-version run.
-- test_v03.py: rollback, interrupted transaction, invalid anchor, concurrency, API and subprocess tests.
-- test_results.txt / model_results.txt / demo_results.txt: captured evidence.
-- ASSURANCE.md: readiness matrix and independent test scope.
-- PATENT_DOSSIER.md: confidential patent landscape, candidate disclosure and unauthenticated filing checklist.
+The anchor service separates key custody when hosted under separately controlled identities. Its local authenticated-file backend is not truly rollback resistant against joint rollback or privileged host compromise. This remains a production blocker.
 
-## Protocol summary
-A stable canonical hypothesis universe, a deterministic observation table per interface and approved version, and a global ambiguity floor represent the finite research model. All observations from all active versions share the same ledger. Migrations check explicit bijective semantic correspondence against trusted manifests. The anchor commits a pending old/new state fingerprint before the ledger commit; the new anchor state is finalized before the API returns a result. Recovery accepts only the exact previous or pending database record while an authenticated pending record exists, and rejects mismatch after the anchor is finalized. A result suppressed after a crash may still consume disclosure state conservatively. The entire proof depends on a trustworthy, persistent anchor, authenticated state, correct manifests, deterministic channel mediation and honest trusted execution. An invalid request returns a generic denial. Constant length is not constant time, and the OS, gateway and cache may expose additional signals.
+## Private environment
+See DEPLOYMENT_GATES.md and deploy/OPERATIONS.md. The manual workflow `.github/workflows/staging-validation.yml` is prepared for the private GitHub repository. Manual dispatch only; no automated runs or fees authorized. Before running a GitHub-hosted job, the owner must confirm included minutes and a zero-spend billing cap. A local disposable Linux VM is another option. The workflow checks all tests without skips, then verifies actual service and application running under distinct Linux UIDs. This is internal acceptance, not independent assessment.
 
-## Known limits
-No true hardware monotonic counter, remote anchor, distributed consensus or robust multi-host clock/token lifecycle; no secret-independent timing guarantee; no generic compiler analysis; no signed dynamic catalogue updates; no multi-tenant identity or public deployment, no TLS, no separate service account or OS network sandbox for agents. The trusted code, filesystem and keys are not protected from a privileged host compromise. Explicitly no claim that arbitrary software can be made impossible to reverse engineer. Deploying v0.2 directly bypasses the new anchor; v0.2 files are preserved for comparison only.
+## Legacy and limits
+`gateway.py`, `Kernel`, local anchor and v0.3 demos exist for regression tests only; production-oriented candidate uses `runtime.application_factory`, `ServiceAnchoredKernel` and `HardenedGateway`. No real protected commercial app, remote rollback-resistant store, signed release, end-to-end production TLS, multi-tenant isolation, external identity provider, independent audit, constant-time guarantee or full compliance established. Read the retained confidential patent dossier; current addendum is in ASSURANCE.md.

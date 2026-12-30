@@ -1,0 +1,23 @@
+name: Private Linux staging validation
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: cipherfort-staging-validation
+  cancel-in-progress: false
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Fetch private source
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Gate all tests (no skips allowed)
+        run: python3 verify_release.py
+      - name: Verify separate Linux identities on disposable runner
+        run: sudo -n /usr/bin/python3 host_validation.py
+      - name: Explore abstract model
+        run: python3 model_check.py

@@ -16,6 +16,11 @@ test_restart (test_kernel.KernelTests.test_restart) ... ok
 test_role (test_kernel.KernelTests.test_role) ... ok
 test_tamper (test_kernel.KernelTests.test_tamper) ... ok
 test_wrong_key (test_kernel.KernelTests.test_wrong_key) ... ok
+test_actual_migration_and_restore (test_transport.PairTests.test_actual_migration_and_restore) ... ok
+test_actual_peer_and_commit (test_transport.PairTests.test_actual_peer_and_commit) ... ok
+test_actual_reject_unknown_operation (test_transport.PairTests.test_actual_reject_unknown_operation) ... ok
+test_actual_reject_wrong_client_uid (test_transport.PairTests.test_actual_reject_wrong_client_uid) ... ok
+test_actual_reject_wrong_server_uid (test_transport.PairTests.test_actual_reject_wrong_server_uid) ... ok
 test_abstract_model (test_v03.AnchorTests.test_abstract_model) ... ok
 test_anchor_symlink (test_v03.AnchorTests.test_anchor_symlink) ... ok
 test_concurrent_anchor (test_v03.AnchorTests.test_concurrent_anchor) ... ok
@@ -45,9 +50,36 @@ test_migration (test_v04.ServiceTests.test_migration) ... skipped 'executor deni
 test_requires_session (test_v04.ServiceTests.test_requires_session) ... skipped 'executor denies Unix socket creation or bind'
 test_snapshot (test_v04.ServiceTests.test_snapshot) ... skipped 'executor denies Unix socket creation or bind'
 test_wrong_peer (test_v04.ServiceTests.test_wrong_peer) ... skipped 'executor denies Unix socket creation or bind'
+test_duplicate_rejected (test_v05.FramingTests.test_duplicate_rejected) ... ok
+test_expired_deadline (test_v05.FramingTests.test_expired_deadline) ... ok
+test_multiple_frames (test_v05.FramingTests.test_multiple_frames) ... ok
+test_agent_can_hold_only (test_v05.TestCandidate.test_agent_can_hold_only) ... ok
+test_expiry (test_v05.TestCandidate.test_expiry) ... ok
+test_gateway_migration (test_v05.TestCandidate.test_gateway_migration) ... ok
+test_gateway_rejects_malformed (test_v05.TestCandidate.test_gateway_rejects_malformed) ... ok
+test_gateway_transport (test_v05.TestCandidate.test_gateway_transport) ... ok
+test_hold_persists (test_v05.TestCandidate.test_hold_persists) ... ok
+test_integrity_poll_holds (test_v05.TestCandidate.test_integrity_poll_holds) ... ok
+test_malformed_telemetry_holds (test_v05.TestCandidate.test_malformed_telemetry_holds) ... ok
+test_manifest_immutable (test_v05.TestCandidate.test_manifest_immutable) ... ok
+test_missing_session_db (test_v05.TestCandidate.test_missing_session_db) ... ok
+test_no_plaintext_token (test_v05.TestCandidate.test_no_plaintext_token) ... ok
+test_private_file_read (test_v05.TestCandidate.test_private_file_read) ... ok
+test_private_file_symlink (test_v05.TestCandidate.test_private_file_symlink) ... ok
+test_rate_concurrency (test_v05.TestCandidate.test_rate_concurrency) ... ok
+test_rate_limit (test_v05.TestCandidate.test_rate_limit) ... ok
+test_revocation (test_v05.TestCandidate.test_revocation) ... ok
+test_revocation_after_commit_suppresses (test_v05.TestCandidate.test_revocation_after_commit_suppresses) ... ok
+test_revocation_subject (test_v05.TestCandidate.test_revocation_subject) ... ok
+test_same_uid_runtime_rejected (test_v05.TestCandidate.test_same_uid_runtime_rejected) ... ok
+test_session_cap (test_v05.TestCandidate.test_session_cap) ... ok
+test_session_persist (test_v05.TestCandidate.test_session_persist) ... ok
+test_session_role_scope (test_v05.TestCandidate.test_session_role_scope) ... ok
+test_session_symlink (test_v05.TestCandidate.test_session_symlink) ... ok
+test_tampered_session (test_v05.TestCandidate.test_tampered_session) ... ok
 
 ----------------------------------------------------------------------
-Ran 47 tests in 0.448s
+Ran 79 tests in 0.543s
 
 OK (skipped=7)
 Abstract states: 104, transitions: 169; invariant held.

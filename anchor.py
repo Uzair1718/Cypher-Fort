@@ -4,7 +4,7 @@ Linux/POSIX only; all callers must use the same lock in the trusted directory.
 """
 from __future__ import annotations
 from contextlib import contextmanager
-import os, stat, fcntl, tempfile, hmac, json
+import os, stat, fcntl, tempfile, hmac, json, time
 from pathlib import Path
 from kernel import Kernel, IntegrityError, encode, mac
 
@@ -25,7 +25,14 @@ class LocalAnchor:
             fd=os.open(self.dir/"anchor.lock",os.O_CREAT|os.O_RDWR|os.O_NOFOLLOW,0o600)
             st=os.fstat(fd)
             if not stat.S_ISREG(st.st_mode) or st.st_uid!=os.geteuid() or st.st_mode&0o077: raise IntegrityError("invalid anchor lock")
-            fcntl.flock(fd,fcntl.LOCK_EX)
+            deadline=time.monotonic()+5
+            while True:
+                try:
+                    fcntl.flock(fd,fcntl.LOCK_EX|fcntl.LOCK_NB)
+                    break
+                except BlockingIOError:
+                    if time.monotonic()>=deadline: raise IntegrityError("anchor lock deadline")
+                    time.sleep(0.01)
             yield
         except OSError:
             raise IntegrityError("anchor unavailable") from None

@@ -40,3 +40,16 @@ Scope exclusively an explicitly authorized local/staging environment and source 
 
 ## Communication and spending
 Two generic no-obligation inquiries were sent before the user instructed no further email: IPO Pakistan IAP focal point and Tier3 Pakistan. No source code, technical invention details, IDs, credentials, fees or commitments were included. No follow-up mail is authorized. No spending permitted.
+
+## v0.5 production-oriented candidate update (30 December 2026)
+The expanded test run discovered 79 cases: 72 passed and 7 listener tests skipped because of the executor's AF_UNIX creation restrictions. Five actual connected Unix socket-pair tests passed (including peer credential acceptance/rejection, strict RPC, cross-version migration and rollback rejection). Real listener setup, separate UIDs, full WSGI server/TLS and external trusted freshness are still outstanding. The manual private Linux workflow and disposable distinct-UID host acceptance program are not yet executed. Passing the code test gate is not production release approval.
+
+Control additions: scoped expiring opaque tokens, revocation/expiry/capacity, strict duplicate-key decoding, immutable nested manifests, database checks, bounded admission and socket lifetimes, restrictive agent hold, explicit local provisioning, fail-on-skip release gate, reproducible private host test template. New limitations: session revocation database is not independently anti-rollback; per-process limit needs ingress controls; there is no deployed continuous monitor, independent protected anchor or publicly deployed stack. Do not claim full ASVS conformance.
+
+Framework references validated for this update:
+- OWASP ASVS 5.0.0 (stable): https://asvs.owasp.org/
+- NIST SSDF 1.1: https://csrc.nist.gov/pubs/sp/800/218/final
+- WIPO IAP beneficiary fee responsibilities: https://www.wipo.int/en/web/inventor-assistance-program/beneficiaries
+- GitHub manual workflow dispatch: https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow
+
+Patent status unchanged: ordinary auth/rate limits/IPC are engineering controls, not patent novelty. Preserve confidential disclosure, human inventor contribution records and prior-art review. No application submitted, no spend approved. No external assessment performed or new outreach.

@@ -6,6 +6,8 @@ from pathlib import Path
 from collections import Counter
 from contextlib import contextmanager
 from typing import Iterable
+from types import MappingProxyType
+from strict_json import loads
 
 def encode(x):
     return json.dumps(x,sort_keys=True,separators=(",",":"),ensure_ascii=True,allow_nan=False).encode()
@@ -24,12 +26,20 @@ class Manifest:
     # Each named channel has a fixed observation symbol per internal representation.
     channels: tuple[tuple[str,tuple[int,...]],...]
     def __post_init__(self):
+        # Freeze every nested sequence; frozen dataclass alone is shallow.
+        if not isinstance(self.canonical,(tuple,list)) or not isinstance(self.channels,(tuple,list)):
+            raise ValueError("invalid manifest structure")
+        object.__setattr__(self,"canonical",tuple(self.canonical))
+        if any(not isinstance(c,(tuple,list)) or len(c)!=2 or not isinstance(c[1],(tuple,list)) for c in self.channels):
+            raise ValueError("invalid channel structure")
+        object.__setattr__(self,"channels",tuple((name,tuple(values)) for name,values in self.channels))
         n=len(self.canonical)
         if not valid_id(self.version) or not valid_id(self.asset) or not 2<=n<=4096:
             raise ValueError("invalid manifest")
         if any(type(x) is not int for x in self.canonical) or set(self.canonical)!=set(range(n)):
             raise ValueError("non-bijective canonical map")
         names=[name for name,_ in self.channels]
+        if any(not valid_id(name) for name in names): raise ValueError("invalid channel name")
         if not names or len(names)>64 or len(set(names))!=len(names):
             raise ValueError("invalid channels")
         for name, table in self.channels:
@@ -79,7 +89,7 @@ class Authority:
     def check(self,token,asset,role):
         if not isinstance(token,str) or len(token)>1024: raise Rejected("unavailable")
         try:
-            body,tag=json.loads(token)
+            body,tag=loads(token)
             subject,a,r,exp=body
             if (not valid_id(subject) or not isinstance(tag,str) or not hmac.compare_digest(tag,mac(self._key,body)) or
                 a!=asset or r!=role or type(exp) is not int or exp<=int(time.time()) or exp>int(time.time())+300):
@@ -92,7 +102,7 @@ class Kernel:
     def __init__(self,path,manifests:Iterable[Manifest],floor:int,secret:int,state_key:bytes,authority:Authority):
         versions=tuple(manifests)
         if not versions or len(versions)>32: raise ValueError("catalogue size")
-        self.catalogue={m.version:m for m in versions}
+        self.catalogue=MappingProxyType({m.version:m for m in versions})
         self.asset=versions[0].asset
         self.n=len(versions[0].canonical)
         if len(self.catalogue)!=len(versions) or any(m.asset!=self.asset or len(m.canonical)!=self.n for m in versions):
@@ -114,6 +124,7 @@ class Kernel:
             c=sqlite3.connect(Path(self.path).resolve().as_uri()+"?mode=rw",uri=True,timeout=5,isolation_level=None)
         c.execute("PRAGMA busy_timeout=5000")
         c.execute("PRAGMA synchronous=FULL")
+        c.execute("PRAGMA trusted_schema=OFF")
         return c
     @contextmanager
     def _txn(self):
@@ -149,17 +160,19 @@ class Kernel:
         if row is None: raise IntegrityError("missing ledger")
         try:
             if len(row[0])>100000: raise ValueError()
-            st=json.loads(row[0])
+            st=loads(row[0])
             if not hmac.compare_digest(row[1],mac(self._key,[self._binding,st])): raise ValueError()
             if set(st)!={"seq","active","used","possible","allow","deny"}: raise ValueError()
             for field in ("seq","allow","deny"):
-                if type(st[field]) is not int or st[field]<0: raise ValueError()
+                if type(st[field]) is not int or not 0<=st[field]<2**63: raise ValueError()
+            if st["allow"]+st["deny"]>st["seq"]: raise ValueError()
             p=st["possible"]
             if (not isinstance(p,list) or len(p)<self.floor or len(p)>self.n or
                 any(type(x) is not int or not 0<=x<self.n for x in p) or p!=sorted(set(p)) or self._secret not in p):
                 raise ValueError()
             active,used=st["active"],st["used"]
-            if (not 1<=len(active)<=2 or len(set(active))!=len(active) or len(set(used))!=len(used) or
+            if (not isinstance(active,list) or not isinstance(used,list) or
+                not 1<=len(active)<=2 or len(set(active))!=len(active) or len(set(used))!=len(used) or
                 not set(active)<=set(used)<=set(self.catalogue)):
                 raise ValueError()
             return st
@@ -193,6 +206,7 @@ class Kernel:
             return None
     def stage(self,admin,certificate):
         self.auth.check(admin,self.asset,"admin")
+        if not isinstance(certificate,Migration): raise Rejected("invalid transition")
         with self._txn() as c:
             st=self._read(c)
             if (st["active"]!=[certificate.old] or certificate.new in st["used"] or

@@ -1,0 +1,30 @@
+# TEMPLATE: install only after review; substitute dedicated UID/GID/config paths.
+[Unit]
+Description=CipherFort anchor (staging)
+After=local-fs.target
+[Service]
+Type=simple
+User=cipherfort-anchor
+Group=cipherfort-shared
+RuntimeDirectory=cipherfort-anchor
+RuntimeDirectoryMode=0750
+StateDirectory=cipherfort-anchor
+StateDirectoryMode=0700
+UMask=0077
+ExecStart=/usr/bin/python3 -B /opt/cipherfort/anchor_service.py --socket /run/cipherfort-anchor/anchor.sock --state-dir /var/lib/cipherfort-anchor --key-file /etc/cipherfort-anchor/anchor.key --identity-file /etc/cipherfort-anchor/identity.json --client-uid REPLACE_APP_UID --client-gid REPLACE_SHARED_GID
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX
+CapabilityBoundingSet=
+TasksMax=32
+MemoryMax=128M
+TimeoutStopSec=10
+# Deliberately no automatic destructive reset or restart loop.
+Restart=no
+[Install]
+WantedBy=multi-user.target

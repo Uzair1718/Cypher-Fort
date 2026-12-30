@@ -3,7 +3,8 @@ No network listener. Separate process is supported; test uses same UID.
 Anchor filesystem itself must be independently rollback-resistant in production.
 """
 from __future__ import annotations
-import argparse, json, os, socket, socketserver, stat, struct, threading
+import argparse, json, os, socket, socketserver, stat, struct, threading, time
+from strict_json import loads
 from contextlib import contextmanager
 from pathlib import Path
 from anchor import LocalAnchor, AnchoredKernel
@@ -19,7 +20,7 @@ def receive(stream):
     raw=stream.readline(MAX_FRAME+1)
     if not raw or len(raw)>MAX_FRAME or not raw.endswith(b"\n"):
         raise IntegrityError("invalid anchor frame")
-    try: return json.loads(raw)
+    try: return loads(raw)
     except (ValueError,RecursionError,UnicodeError): raise IntegrityError("invalid anchor frame") from None
 
 def send(stream,value):
@@ -46,29 +47,66 @@ def dispatch(anchor,req):
     else: raise IntegrityError("invalid anchor action")
     return False,data
 
-class AnchorHandler(socketserver.StreamRequestHandler):
+class DeadlineStream:
+    """Socket framing with an absolute monotonic session deadline (not idle timeout)."""
+    def __init__(self,sock,seconds):
+        self.sock=sock
+        self.deadline=time.monotonic()+seconds
+        self.buf=bytearray()
+    def _left(self):
+        left=self.deadline-time.monotonic()
+        if left<=0: raise TimeoutError("anchor deadline")
+        self.sock.settimeout(left)
+    def readline(self,limit):
+        while len(self.buf)<limit:
+            at=self.buf.find(b"\n")
+            if at>=0:
+                data=bytes(self.buf[:at+1]);del self.buf[:at+1];return data
+            self._left()
+            part=self.sock.recv(min(512,limit-len(self.buf)))
+            if not part: break
+            self.buf.extend(part)
+        data=bytes(self.buf[:limit]);del self.buf[:limit];return data
+    def write(self,data):
+        self._left();self.sock.sendall(data)
+    def flush(self): pass
+
+class AnchorHandler(socketserver.BaseRequestHandler):
     def handle(self):
-        self.request.settimeout(8)
+        stream=DeadlineStream(self.request,8)
         try:
             _,uid,_=struct.unpack("3i",self.request.getsockopt(socket.SOL_SOCKET,socket.SO_PEERCRED,struct.calcsize("3i")))
             if uid!=self.server.client_uid: return
             with self.server.anchor.locked():
-                send(self.wfile,{"ok":True})
+                send(stream,{"ok":True})
                 # A connection serializes one kernel transaction. Bounded command count.
                 for _ in range(8):
-                    done,data=dispatch(self.server.anchor,receive(self.rfile))
+                    done,data=dispatch(self.server.anchor,receive(stream))
                     if done: return
-                    send(self.wfile,{"ok":True,"data":data})
+                    send(stream,{"ok":True,"data":data})
         except (OSError,IntegrityError,TypeError,ValueError,RecursionError):
-            try:send(self.wfile,{"ok":False})
+            try:send(stream,{"ok":False})
             except (OSError,IntegrityError):pass
 
 class AnchorServer(socketserver.ThreadingUnixStreamServer):
     daemon_threads=True
     request_queue_size=8
+    def process_request(self,request,client_address):
+        if not self._slots.acquire(blocking=False):
+            self.shutdown_request(request)
+            return
+        try: super().process_request(request,client_address)
+        except BaseException:
+            self._slots.release()
+            raise
+    def process_request_thread(self,request,client_address):
+        try: super().process_request_thread(request,client_address)
+        finally: self._slots.release()
+
     def __init__(self,path,anchor,client_uid,client_gid=None):
         self.anchor=anchor
         self.client_uid=client_uid
+        self._slots=threading.BoundedSemaphore(8)
         # Parent is an owner-controlled directory, no silent removal of stale sockets.
         parent=Path(path).parent.lstat()
         if not stat.S_ISDIR(parent.st_mode) or parent.st_uid!=os.geteuid() or parent.st_mode&0o022:
@@ -84,23 +122,29 @@ class SocketAnchorClient:
         self.server_uid=server_uid
         self._tls=threading.local()
     @contextmanager
+    def connected_session(self,s):
+        """Authenticate and transact over an already connected local socket."""
+        if getattr(self._tls,"stream",None) is not None:raise IntegrityError("nested anchor session")
+        try:
+            _,uid,_=struct.unpack("3i",s.getsockopt(socket.SOL_SOCKET,socket.SO_PEERCRED,struct.calcsize("3i")))
+            if uid!=self.server_uid:raise IntegrityError("unexpected anchor peer")
+            stream=DeadlineStream(s,8)
+            if receive(stream)!={"ok":True}:raise IntegrityError("anchor denied")
+            self._tls.stream=stream
+            try:yield
+            finally:
+                self._tls.stream=None
+                try:send(stream,{"op":"end","args":[]})
+                except (IntegrityError,OSError):pass
+        except OSError:raise IntegrityError("anchor service unavailable") from None
+    @contextmanager
     def locked(self):
-        if getattr(self._tls,"stream",None) is not None: raise IntegrityError("nested anchor session")
         try:
             with socket.socket(socket.AF_UNIX,socket.SOCK_STREAM) as s:
                 s.settimeout(8)
                 s.connect(self.socket_path)
-                _,uid,_=struct.unpack("3i",s.getsockopt(socket.SOL_SOCKET,socket.SO_PEERCRED,struct.calcsize("3i")))
-                if uid!=self.server_uid: raise IntegrityError("unexpected anchor peer")
-                with s.makefile("rwb") as stream:
-                    if receive(stream)!={"ok":True}: raise IntegrityError("anchor denied")
-                    self._tls.stream=stream
-                    try: yield
-                    finally:
-                        self._tls.stream=None
-                        try: send(stream,{"op":"end","args":[]})
-                        except (IntegrityError,OSError): pass
-        except OSError: raise IntegrityError("anchor service unavailable") from None
+                with self.connected_session(s):yield
+        except OSError:raise IntegrityError("anchor service unavailable") from None
     def _call(self,op,*args):
         stream=getattr(self._tls,"stream",None)
         if stream is None: raise IntegrityError("anchor session required")
@@ -141,11 +185,20 @@ def main():
     p.add_argument("--client-gid",type=int)
     args=p.parse_args()
     # Credentials provisioned separately; never tracked in git.
-    keypath=Path(args.key_file)
-    st=keypath.lstat()
-    if not stat.S_ISREG(st.st_mode) or st.st_uid!=os.geteuid() or st.st_mode&0o077: raise ValueError("private key file required")
-    key=keypath.read_bytes()
-    identity=json.loads(Path(args.identity_file).read_text())
+    def read_private(path,limit):
+        fd=os.open(path,os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK)
+        with os.fdopen(fd,"rb") as f:
+            st=os.fstat(f.fileno())
+            if not stat.S_ISREG(st.st_mode) or st.st_uid not in (0,os.geteuid()) or st.st_mode&0o077:
+                raise ValueError("private file required")
+            data=f.read(limit+1)
+            if len(data)>limit:raise ValueError("file too large")
+            return data
+    key=read_private(args.key_file,32)
+    if len(key)!=32:raise ValueError("32-byte key required")
+    identity=loads(read_private(args.identity_file,4096))
+    if type(args.client_uid) is not int or args.client_uid<=0 or args.client_uid==os.geteuid():
+        raise ValueError("distinct non-root client UID required")
     with AnchorServer(args.socket,LocalAnchor(args.state_dir,key,identity),args.client_uid,args.client_gid) as srv:
         srv.serve_forever()
 if __name__=="__main__": main()
