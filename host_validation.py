@@ -59,7 +59,7 @@ def host():
         secret=write(app_dir/"secret.json",b"173",app_uid)
         sock=str(sock_dir/"anchor.sock")
         cfg=write(app_dir/"config.json",json.dumps({"state_dir":str(state),"hold_dir":str(hold),"session_dir":str(sessions),"anchor_socket":sock,"anchor_uid":anchor_uid,"session_key_file":session_key,"ledger_key_file":ledger_key,"asset_manifest":manifest,"floor":16,"secret_file":secret,"rate":100,"burst":100}).encode(),app_uid)
-        proc=subprocess.Popen([sys.executable,str(code/"anchor_service.py"),"--socket",sock,"--state-dir",str(anchor_dir),"--key-file",anchor_key,"--identity-file",identity,"--client-uid",str(app_uid),"--client-gid",str(shared_gid)],user=anchor_uid,group=shared_gid,extra_groups=[],cwd=code,env={"PATH":"/usr/bin:/bin","PYTHONDONTWRITEBYTECODE":"1"})
+        proc=subprocess.Popen([sys.executable,str(code/"anchor_service.py"),"--socket",sock,"--state-dir",str(anchor_dir),"--key-file",anchor_key,"--identity-file",identity,"--client-uid",str(app_uid),"--client-gid",str(shared_gid),"--allow-simulator"],user=anchor_uid,group=shared_gid,extra_groups=[],cwd=code,env={"PATH":"/usr/bin:/bin","PYTHONDONTWRITEBYTECODE":"1"})
         try:
             for _ in range(100):
                 if proc.poll() is not None:raise RuntimeError("anchor service exited")

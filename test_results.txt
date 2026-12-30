@@ -1,3 +1,17 @@
+test_authenticated_rpc_compatibility (test_counter_anchor.CounterTests.test_authenticated_rpc_compatibility) ... ok
+test_combined_disk_rollback (test_counter_anchor.CounterTests.test_combined_disk_rollback) ... ok
+test_counter_jump_rejected (test_counter_anchor.CounterTests.test_counter_jump_rejected) ... ok
+test_counter_unavailable (test_counter_anchor.CounterTests.test_counter_unavailable) ... ok
+test_crash_between_increment_and_write_halts (test_counter_anchor.CounterTests.test_crash_between_increment_and_write_halts) ... ok
+test_deleted_anchor_cannot_rebootstrap (test_counter_anchor.CounterTests.test_deleted_anchor_cannot_rebootstrap) ... ok
+test_epoch_bootstrap_and_commit (test_counter_anchor.CounterTests.test_epoch_bootstrap_and_commit) ... ok
+test_pending_valid_recovery (test_counter_anchor.CounterTests.test_pending_valid_recovery) ... ok
+test_uncertain_counter_advance_halts (test_counter_anchor.CounterTests.test_uncertain_counter_advance_halts) ... ok
+test_wrong_configuration_epoch_rejected (test_counter_anchor.CounterTests.test_wrong_configuration_epoch_rejected) ... ok
+test_advance_reads_before_after (test_counter_anchor.TPMAdapterUnitTests.test_advance_reads_before_after) ... ok
+test_decode_nv_bytes (test_counter_anchor.TPMAdapterUnitTests.test_decode_nv_bytes) ... ok
+test_reject_invalid_length (test_counter_anchor.TPMAdapterUnitTests.test_reject_invalid_length) ... ok
+test_wrong_epoch_does_not_increment (test_counter_anchor.TPMAdapterUnitTests.test_wrong_epoch_does_not_increment) ... ok
 test_agent_advisory (test_kernel.KernelTests.test_agent_advisory) ... ok
 test_all_secrets_local (test_kernel.KernelTests.test_all_secrets_local) ... ok
 test_changed_secret (test_kernel.KernelTests.test_changed_secret) ... ok
@@ -16,6 +30,15 @@ test_restart (test_kernel.KernelTests.test_restart) ... ok
 test_role (test_kernel.KernelTests.test_role) ... ok
 test_tamper (test_kernel.KernelTests.test_tamper) ... ok
 test_wrong_key (test_kernel.KernelTests.test_wrong_key) ... ok
+test_no_plaintext_http (test_tls_loopback.LiveTLSTests.test_no_plaintext_http) ... ok
+test_tls_cross_version_migration (test_tls_loopback.LiveTLSTests.test_tls_cross_version_migration) ... ok
+test_tls_forged_forwarding_header_not_needed (test_tls_loopback.LiveTLSTests.test_tls_forged_forwarding_header_not_needed) ... ok
+test_tls_malformed_and_admin_rejected (test_tls_loopback.LiveTLSTests.test_tls_malformed_and_admin_rejected) ... ok
+test_tls_protocol_negotiation (test_tls_loopback.LiveTLSTests.test_tls_protocol_negotiation) ... ok
+test_tls_revocation_and_hold (test_tls_loopback.LiveTLSTests.test_tls_revocation_and_hold) ... ok
+test_tls_untrusted_certificate (test_tls_loopback.LiveTLSTests.test_tls_untrusted_certificate) ... ok
+test_tls_verified_certificate_and_observation (test_tls_loopback.LiveTLSTests.test_tls_verified_certificate_and_observation) ... ok
+test_tls_wrong_hostname (test_tls_loopback.LiveTLSTests.test_tls_wrong_hostname) ... ok
 test_actual_migration_and_restore (test_transport.PairTests.test_actual_migration_and_restore) ... ok
 test_actual_peer_and_commit (test_transport.PairTests.test_actual_peer_and_commit) ... ok
 test_actual_reject_unknown_operation (test_transport.PairTests.test_actual_reject_unknown_operation) ... ok
@@ -79,7 +102,7 @@ test_session_symlink (test_v05.TestCandidate.test_session_symlink) ... ok
 test_tampered_session (test_v05.TestCandidate.test_tampered_session) ... ok
 
 ----------------------------------------------------------------------
-Ran 79 tests in 0.543s
+Ran 102 tests in 1.140s
 
 OK (skipped=7)
 Abstract states: 104, transitions: 169; invariant held.

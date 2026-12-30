@@ -53,3 +53,8 @@ Framework references validated for this update:
 - GitHub manual workflow dispatch: https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow
 
 Patent status unchanged: ordinary auth/rate limits/IPC are engineering controls, not patent novelty. Preserve confidential disclosure, human inventor contribution records and prior-art review. No application submitted, no spend approved. No external assessment performed or new outreach.
+
+## v0.6 evidence and release status (30 December 2026)
+102 discovered; 95 passed; 7 skipped (Unix listener creation unavailable); no test failures. Fourteen counter and TPM-adapter unit cases passed, using simulated independent epoch and mocked tool adapter. Nine actual local TLS cases passed using temporary synthetic certificate and loopback-only WSGI server. Combined disk snapshot rollback detected while independent counter unchanged; crash gap halts and deleted anchor does not rebootstrap. No hardware TPM present, no distinct-UID listener test, no real-world workload or production TLS deployment. No independent penetration test, patent grant or ISO certificate.
+The new code implements a physical TPM adapter requiring separately provisioned counter identity and authorization, but does not attest any device. Physical validation, crash/endurance/rate testing, independent identity and protected provisioning are mandatory. The previous test-only service now requires explicit simulator flag. Restoring session revocation database remains open and must be addressed in production deployment.
+See INDEPENDENT_ASSESSMENT_PACKET.md, CERTIFICATION_READINESS.md, deploy/TPM_PROVISIONING.md and PATENT_DOSSIER.md. No external contacts or expenses authorized.

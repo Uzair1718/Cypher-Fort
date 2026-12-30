@@ -17,3 +17,6 @@ The application process must be trusted to construct correct authorized transiti
 
 ## Evidence and limitations
 The nine new in-memory/file-backed RPC checks are not tests of actual socket credential transport. The v0.3 baseline regression and bounded model checks are not a proof of security of live software. Independent testing, patent registration and external certification remain outstanding; no fees or external messages authorized.
+
+## v0.6 update
+Actual TLS loopback and independent-counter simulation tests executed, but this is not production host acceptance. Gate remains fail-on-skip. All independent hardware and deployment criteria in deploy/TPM_PROVISIONING.md are mandatory. Physical TPM absent in local executor, seven listener tests still skipped, GitHub-hosted workflow has not run; no certification or filing. Independent assessor packet prepared but not shared. The staging host script explicitly selects simulator mode; replacement with an independently validated hardware mode requires accountable owner approval.

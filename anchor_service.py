@@ -183,6 +183,11 @@ def main():
     p.add_argument("--identity-file",required=True)
     p.add_argument("--client-uid",type=int,required=True)
     p.add_argument("--client-gid",type=int)
+    p.add_argument("--tpm-index",type=lambda x:int(x,0))
+    p.add_argument("--tpm-auth-file")
+    p.add_argument("--tpm-initial-epoch",type=int)
+    p.add_argument("--allow-simulator",action="store_true",
+                   help="Explicitly allow local-file anchor for staging only")
     args=p.parse_args()
     # Credentials provisioned separately; never tracked in git.
     def read_private(path,limit):
@@ -199,6 +204,14 @@ def main():
     identity=loads(read_private(args.identity_file,4096))
     if type(args.client_uid) is not int or args.client_uid<=0 or args.client_uid==os.geteuid():
         raise ValueError("distinct non-root client UID required")
-    with AnchorServer(args.socket,LocalAnchor(args.state_dir,key,identity),args.client_uid,args.client_gid) as srv:
+    tpm_options=(args.tpm_index,args.tpm_auth_file,args.tpm_initial_epoch)
+    if all(x is not None for x in tpm_options) and not args.allow_simulator:
+        from counter_anchor import CounterAnchor,TPMCounter
+        anchor=CounterAnchor(args.state_dir,key,identity,
+                             TPMCounter(args.tpm_index,args.tpm_auth_file),args.tpm_initial_epoch)
+    elif args.allow_simulator and all(x is None for x in tpm_options):
+        anchor=LocalAnchor(args.state_dir,key,identity)
+    else:raise ValueError("explicit TPM configuration or staging simulator required")
+    with AnchorServer(args.socket,anchor,args.client_uid,args.client_gid) as srv:
         srv.serve_forever()
 if __name__=="__main__": main()
