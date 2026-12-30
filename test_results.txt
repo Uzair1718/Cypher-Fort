@@ -1,3 +1,17 @@
+test_actual_rpc (test_anchored_sessions.AnchoredSessionTests.test_actual_rpc) ... ok
+test_capacity_concurrent (test_anchored_sessions.AnchoredSessionTests.test_capacity_concurrent) ... ok
+test_combined_disk_rollback (test_anchored_sessions.AnchoredSessionTests.test_combined_disk_rollback) ... ok
+test_metadata_tamper (test_anchored_sessions.AnchoredSessionTests.test_metadata_tamper) ... ok
+test_missing_anchor (test_anchored_sessions.AnchoredSessionTests.test_missing_anchor) ... ok
+test_missing_database (test_anchored_sessions.AnchoredSessionTests.test_missing_database) ... ok
+test_no_token_on_failed_commit (test_anchored_sessions.AnchoredSessionTests.test_no_token_on_failed_commit) ... ok
+test_old_signed_row_reinsert (test_anchored_sessions.AnchoredSessionTests.test_old_signed_row_reinsert) ... ok
+test_pending_prepare_failure (test_anchored_sessions.AnchoredSessionTests.test_pending_prepare_failure) ... ok
+test_pending_revocation_commit_failure (test_anchored_sessions.AnchoredSessionTests.test_pending_revocation_commit_failure) ... ok
+test_revocation_restore (test_anchored_sessions.AnchoredSessionTests.test_revocation_restore) ... ok
+test_scope_restart_expiry (test_anchored_sessions.AnchoredSessionTests.test_scope_restart_expiry) ... ok
+test_signed_row_deletion (test_anchored_sessions.AnchoredSessionTests.test_signed_row_deletion) ... ok
+test_subject_revocation_restore (test_anchored_sessions.AnchoredSessionTests.test_subject_revocation_restore) ... ok
 test_authenticated_rpc_compatibility (test_counter_anchor.CounterTests.test_authenticated_rpc_compatibility) ... ok
 test_combined_disk_rollback (test_counter_anchor.CounterTests.test_combined_disk_rollback) ... ok
 test_counter_jump_rejected (test_counter_anchor.CounterTests.test_counter_jump_rejected) ... ok
@@ -102,7 +116,7 @@ test_session_symlink (test_v05.TestCandidate.test_session_symlink) ... ok
 test_tampered_session (test_v05.TestCandidate.test_tampered_session) ... ok
 
 ----------------------------------------------------------------------
-Ran 102 tests in 1.140s
+Ran 116 tests in 1.302s
 
 OK (skipped=7)
 Abstract states: 104, transitions: 169; invariant held.

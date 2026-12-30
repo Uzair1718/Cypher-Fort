@@ -20,3 +20,6 @@ The nine new in-memory/file-backed RPC checks are not tests of actual socket cre
 
 ## v0.6 update
 Actual TLS loopback and independent-counter simulation tests executed, but this is not production host acceptance. Gate remains fail-on-skip. All independent hardware and deployment criteria in deploy/TPM_PROVISIONING.md are mandatory. Physical TPM absent in local executor, seven listener tests still skipped, GitHub-hosted workflow has not run; no certification or filing. Independent assessor packet prepared but not shared. The staging host script explicitly selects simulator mode; replacement with an independently validated hardware mode requires accountable owner approval.
+
+## v0.7 update
+The previous v0.6 Linux run passed all 102 cases, including distinct UID acceptance. v0.7 adds a mandatory dedicated session anchor; physical independent persistence, distinct counter provisioning, trustworthy clock, throughput/endurance, real workload and in-flight revocation analysis remain mandatory. The old provisioning instructions are historical; use deploy/OPERATIONS.md v0.7 setup. Updated host acceptance exercises rollback after session revocation using two service endpoints and synthetic data. Do not publicly deploy or claim certification.

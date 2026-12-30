@@ -1,4 +1,4 @@
-# CipherFort Labs — VBDC v0.6 | confidential production-oriented candidate
+# CipherFort Labs — VBDC v0.7 | confidential production-oriented candidate
 30 December 2026. Private research for Muhammad Uzair Shafiq. Not production-certified, independently penetration-tested, patent-granted or safe to expose publicly. No claim of absolute protection against hacking, AI or reverse engineering.
 
 ## Quick verification (synthetic data only)
@@ -10,7 +10,13 @@ python3 model_check.py
 sha256sum -c SHA256SUMS
 python3 verify_release.py
 ```
-The final command intentionally fails if any test is skipped, or source integrity fails. On the restricted development executor: 102 discovered, 95 passed, 7 skipped. The five new real socket-pair tests passed, exercising authenticated Linux peer credentials, RPC, migration and ledger rollback. Listener/bind tests remain unexecuted here. Nine actual localhost HTTPS tests and fourteen counter-anchor/TPM-adapter unit tests passed; physical TPM and separate-UID host tests remain unverified. No independent test yet.
+The final command intentionally fails if any test is skipped, or source integrity fails. The v0.7 restricted development run discovered 116 tests, 109 passed, 7 listener tests skipped. The previous v0.6 private GitHub-hosted Linux run passed all 102 tests, including distinct-UID acceptance. The five new real socket-pair tests passed, exercising authenticated Linux peer credentials, RPC, migration and ledger rollback. Listener/bind tests remain unexecuted here. Nine actual localhost HTTPS tests and fourteen counter-anchor/TPM-adapter unit tests passed; physical TPM and separate-UID host tests remain unverified. No independent test yet.
+
+## Version 0.7 — anchored session revocation
+- Runtime requires a second anchor endpoint and fresh explicit provisioning. Session issuance and revocation commit to an authenticated ordered row set plus monotonic sequence; reads settle and verify that state before granting access. No legacy fallback or automatic migration of existing credentials.
+- Fourteen added internal tests cover rollback after revocation, old signed rows, metadata and row tampering, concurrent issuance, interrupted transactions, actual local peer RPC and combined disk rollback with a simulated independent epoch.
+- A successful revocation cannot be undone by restoring the application session DB alone while its trusted anchor remains current. Joint rollback protection requires a genuinely independent counter; a failed or interrupted revocation is not acknowledged. Clock rollback, in-flight operations, denial of service, trusted issuer/host compromise, whole-ledger scan cost and TPM endurance remain open risks.
+- v0.6 Linux workflow run: 52711447550 (all 102 tests; distinct UID acceptance). v0.7 full listener/host validation pending at source snapshot.
 
 ## Version 0.6 — counter-bound freshness and real TLS evidence
 - CounterAnchor binds every authenticated state mutation to an independently maintained monotonic epoch; restoration of both old disk artifacts is rejected when the simulated independent counter remains current. Crash ambiguity intentionally halts instead of silently resetting freshness.
@@ -20,7 +26,7 @@ The final command intentionally fails if any test is skipped, or source integrit
 
 ## Retained version 0.5 controls
 - Immutable manifest/catalogue structures, strict JSON including duplicate-key rejection, tighter ledger validation and SQLite trusted-schema restrictions.
-- Scoped short-lived opaque HMAC-indexed capabilities with persistent revocation, explicit initialization, capacity limit, tamper evidence, expiry and subject revocation. No plaintext token stored in session database. Revocation storage is NOT rollback-resistant; concurrent in-flight responses and clock rollback remain residual concerns. The gateway rechecks revocation immediately before release.
+- Scoped short-lived opaque HMAC-indexed capabilities with persistent revocation, explicit initialization, capacity limit, tamper evidence, expiry and subject revocation. No plaintext token stored in session database. Legacy revocation storage is not rollback-resistant; v0.7 runtime requires separately anchored session state. Concurrent in-flight responses and clock rollback remain residual concerns. The gateway rechecks revocation immediately before release.
 - Hardened web/API WSGI gateway: TLS scheme required from trusted ingress, strict body schema and size, fixed response sizes, no remote management, cache and security headers, per-process admission cap. Not a constant-time implementation. No production TLS server tested.
 - Bounded local anchor RPC sessions, absolute socket deadlines, lock deadline, thread limit and actual peer UID verification. Separate account requirement enforced in runtime; test suite exercises socketpair under one UID with deliberate mismatch checks.
 - Deterministic defensive supervisor consumes trusted telemetry; can latch a restrictive hold on integrity failures. Agents never receive protected values, credentials, network, or tools. The agent hold is persistent on successful filesystem write; there is also an in-process latch. Only authorized offline intervention can clear a hold, after incident review. The supervisor is not automatically scheduled or continuously deployed.

@@ -5,7 +5,7 @@ import argparse,os,stat
 from pathlib import Path
 from strict_json import loads
 from kernel import Manifest,Migration,Rejected
-from session_authority import SessionAuthority
+from anchored_sessions import AnchoredSessionAuthority
 from anchor_service import SocketAnchorClient,ServiceAnchoredKernel
 from hardened_gateway import HardenedGateway,HoldGate,RateGate,Supervisor
 
@@ -29,10 +29,13 @@ def private_dir(path):
 
 def load_config(path):
     c=loads(private_read(path,2_000_000))
-    keys={"state_dir","hold_dir","session_dir","anchor_socket","anchor_uid","session_key_file","ledger_key_file","asset_manifest","floor","secret_file","rate","burst"}
+    keys={"state_dir","hold_dir","session_dir","anchor_socket","anchor_uid","session_anchor_socket","session_anchor_uid","session_key_file","ledger_key_file","asset_manifest","floor","secret_file","rate","burst"}
     if not isinstance(c,dict) or set(c)!=keys:raise ValueError("invalid config")
     if type(c["anchor_uid"]) is not int or c["anchor_uid"]<=0 or c["anchor_uid"]==os.geteuid():raise ValueError("distinct non-root anchor UID required")
     if not isinstance(c["anchor_socket"],str) or not Path(c["anchor_socket"]).is_absolute():raise ValueError("absolute socket required")
+    if type(c["session_anchor_uid"]) is not int or c["session_anchor_uid"]<=0 or c["session_anchor_uid"]==os.geteuid():raise ValueError("distinct non-root session anchor UID required")
+    if not isinstance(c["session_anchor_socket"],str) or not Path(c["session_anchor_socket"]).is_absolute():raise ValueError("absolute session socket required")
+    if Path(c["session_anchor_socket"]).resolve()==Path(c["anchor_socket"]).resolve():raise ValueError("separate session anchor required")
     state,hold,sessions=[private_dir(c[k]) for k in ("state_dir","hold_dir","session_dir")]
     if len({state.resolve(),hold.resolve(),sessions.resolve()})!=3:raise ValueError("distinct directories required")
     catalog=loads(private_read(c["asset_manifest"],2_000_000))
@@ -42,7 +45,7 @@ def load_config(path):
     session_key=private_read(c["session_key_file"],32)
     if len(ledger_key)!=32 or len(session_key)!=32 or ledger_key==session_key:raise ValueError("distinct 32-byte keys required")
     secret=loads(private_read(c["secret_file"],128))
-    auth=SessionAuthority(sessions/"sessions.db",session_key)
+    auth=AnchoredSessionAuthority(sessions/"sessions.db",session_key,anchor=SocketAnchorClient(c["session_anchor_socket"],c["session_anchor_uid"]))
     client=SocketAnchorClient(c["anchor_socket"],c["anchor_uid"])
     kernel=ServiceAnchoredKernel(state/"ledger.db",manifests,c["floor"],secret,ledger_key,auth,anchor_client=client)
     return kernel,auth,HoldGate(hold),RateGate(c["rate"],c["burst"])

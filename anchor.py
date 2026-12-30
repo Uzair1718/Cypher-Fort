@@ -75,6 +75,7 @@ class LocalAnchor:
             if tmp:
                 try: os.unlink(tmp)
                 except OSError: pass
+    def exists(self): return os.path.lexists(self.path)
     def bootstrap(self,record):
         if os.path.lexists(self.path): raise IntegrityError("anchor already exists")
         self.write({"current":record,"pending":None})
