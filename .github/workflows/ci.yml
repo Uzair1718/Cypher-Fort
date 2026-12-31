@@ -1,0 +1,27 @@
+name: Linux security validation
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: cipherfort-ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Gate all tests (no skips allowed)
+        run: python3 -m scripts.verify_release
+      - name: Verify distinct Linux service identities
+        run: sudo -n /usr/bin/python3 -m scripts.host_validation
+      - name: Explore abstract model
+        run: python3 -m scripts.model_check

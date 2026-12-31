@@ -19,3 +19,9 @@ config.json
 manifest.json
 secret.json
 identity.json
+
+# Build artifacts
+*.egg-info/
+build/
+dist/
+.venv/

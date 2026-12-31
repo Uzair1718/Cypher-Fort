@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cypher-fort"
+version = "0.7.0"
+description = "Stateful confidentiality and defensive security research toolkit"
+readme = "README.md"
+requires-python = ">=3.12"
+license = {file = "LICENSE"}
+dependencies = []
+authors = [{name = "Muhammad Uzair Shafiq"}]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Developers",
+  "Topic :: Security",
+  "Operating System :: POSIX :: Linux",
+  "Programming Language :: Python :: 3"
+]
+
+[project.urls]
+Repository = "https://github.com/Uzair1718/Cypher-Fort"
+Issues = "https://github.com/Uzair1718/Cypher-Fort/issues"
+
+[tool.setuptools]
+packages = ["cipherfort"]

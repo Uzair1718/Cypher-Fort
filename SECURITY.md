@@ -1,7 +1,9 @@
-# Confidential security policy
-This is a private staging research project. Do not publish code, documents, vulnerability findings, invention details or test customer assets in public issues or social media. No authorized external email or expense.
-- Treat source, test logs and research as confidential; least privilege repository access, multifactor authentication, review all repository collaborators and prohibit public forks.
-- Report suspected vulnerability privately to the accountable project owner using an authorized confidential mechanism. Never test third-party targets without written permission. No bug bounty announced.
-- Use semantic model validation, not obfuscation or detection of AI, as the core security property. A finite ambiguity floor is not a cryptographic guarantee against attackers with external knowledge, side channels or compromised hosts.
-- Agent actions are limited to denial and advisory; no agent has an admin token or unbounded tools. Agent telemetry and session DB need independent protection and lifecycle management.
-- Independent assessor must test all live components and real workloads. See assurance and operations documents.
+# Security policy
+
+Cypher-Fort is experimental. Only the latest main branch is maintained on a best-effort basis. Do not use it to protect production secrets without independent validation.
+
+Report potential vulnerabilities through GitHub's private vulnerability reporting (when enabled). If unavailable, contact the maintainer privately via an agreed channel. Do not disclose credentials, live customer data, or unpatched exploit details publicly.
+
+Include the affected commit, impact, reproduction using synthetic fixtures, relevant environment and remediation suggestions. Do not test systems without written authorization. No bug bounty or guaranteed response time is offered.
+
+Threat model: the issuer, trusted computation, hardware/anchor administration and configuration must remain trusted. A compromised host, side channels, downloaded executable code, external knowledge, clock rollback and unmodeled observations are outside the demonstrated guarantees.

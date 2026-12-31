@@ -1,1 +1,0 @@
-Abstract states: 104, transitions: 169; invariant held.
